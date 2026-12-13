@@ -9,6 +9,7 @@ import {
   MapPin,
   Phone,
   Sparkles,
+  Star,
   Tag,
 } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -22,6 +23,7 @@ import {
   type StorefrontProduct,
 } from "@/components/shop/product-customizer";
 import { JoinEventButton } from "@/components/events/join-event-button";
+import { ShopReviews, type ShopReviewItem } from "@/components/shop/shop-reviews";
 import { formatCurrencyCents } from "@/lib/validators/common";
 import { type BusinessStatus } from "@/lib/types/domain";
 
@@ -57,6 +59,7 @@ async function ShopStorefrontContent({
     { data: promotions },
     { data: events },
     { data: participations },
+    { data: rawReviews },
   ] = await Promise.all([
     supabase
       .from("products")
@@ -103,7 +106,30 @@ async function ShopStorefrontContent({
           .eq("business_id", business.id)
           .eq("user_id", identity.id)
       : Promise.resolve({ data: [] }),
+    supabase
+      .from("business_reviews")
+      .select("id, user_id, rating, comment, updated_at, author:profiles(full_name)")
+      .eq("business_id", business.id)
+      .order("updated_at", { ascending: false })
+      .limit(30),
   ]);
+
+  const shopReviews: ShopReviewItem[] = (rawReviews ?? []).map((r) => {
+    const author = Array.isArray(r.author) ? r.author[0] : r.author;
+    return {
+      id: r.id,
+      userId: r.user_id,
+      authorName: author?.full_name || "Customer",
+      rating: r.rating,
+      comment: r.comment ?? "",
+      updatedAt: r.updated_at,
+    };
+  });
+
+  const avgRating =
+    shopReviews.length > 0
+      ? shopReviews.reduce((sum, r) => sum + r.rating, 0) / shopReviews.length
+      : null;
 
   const addonById = new Map((addons ?? []).map((a) => [a.id, a]));
   const participationMap = new Map(
@@ -242,9 +268,20 @@ async function ShopStorefrontContent({
                 </div>
               )}
               <div>
-                <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-                  {business.name}
-                </h1>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+                    {business.name}
+                  </h1>
+                  {avgRating !== null ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border-warm bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
+                      <Star className="h-3.5 w-3.5 fill-warning text-warning" />
+                      {avgRating.toFixed(1)}
+                      <span className="font-normal text-muted">
+                        ({shopReviews.length})
+                      </span>
+                    </span>
+                  ) : null}
+                </div>
                 {business.tagline ? (
                   <p className="mt-0.5 text-sm text-muted">{business.tagline}</p>
                 ) : null}
@@ -457,6 +494,15 @@ async function ShopStorefrontContent({
           </div>
         )}
       </section>
+
+      {/* Customer Ratings & Reviews */}
+      <ShopReviews
+        businessId={business.id}
+        shopSlug={business.slug}
+        reviews={shopReviews}
+        currentUserId={identity?.id ?? null}
+        isOwnShop={isOwnShop}
+      />
 
       {/* Operating Hours */}
       <section>

@@ -164,45 +164,72 @@ export async function updateBusinessSettingsAction(
   let coverUrl: string | undefined;
 
   const logoFile = formData.get("logo");
+  const coverFile = formData.get("cover");
+  const docFile = formData.get("verificationDoc");
+
   if (logoFile instanceof File && logoFile.size > 0) {
     const check = validateUploadFile(logoFile, "image");
     if (!check.ok) return { error: check.error };
-    const ext = logoFile.name.split(".").pop()?.toLowerCase() || "png";
-    const path = `${businessId}/logo-${Date.now()}.${ext}`;
-    const { error: uploadErr } = await supabase.storage
-      .from("business-media")
-      .upload(path, logoFile, { contentType: logoFile.type, upsert: true });
-    if (uploadErr) return { error: `Logo upload failed: ${uploadErr.message}` };
-    logoUrl = supabase.storage.from("business-media").getPublicUrl(path).data.publicUrl;
   }
-
-  const coverFile = formData.get("cover");
   if (coverFile instanceof File && coverFile.size > 0) {
     const check = validateUploadFile(coverFile, "image");
     if (!check.ok) return { error: check.error };
-    const ext = coverFile.name.split(".").pop()?.toLowerCase() || "png";
-    const path = `${businessId}/cover-${Date.now()}.${ext}`;
-    const { error: uploadErr } = await supabase.storage
-      .from("business-media")
-      .upload(path, coverFile, { contentType: coverFile.type, upsert: true });
-    if (uploadErr) return { error: `Cover upload failed: ${uploadErr.message}` };
-    coverUrl = supabase.storage.from("business-media").getPublicUrl(path).data.publicUrl;
   }
-
-  const docFile = formData.get("verificationDoc");
   if (docFile instanceof File && docFile.size > 0) {
     if (!access.isOwner) {
       return { error: "Only the business owner can upload private verification documents." };
     }
     const check = validateUploadFile(docFile, "document");
     if (!check.ok) return { error: check.error };
-    const safeName = docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const path = `${businessId}/${Date.now()}-${safeName}`;
-    const { error: docErr } = await supabase.storage
-      .from("verification-documents")
-      .upload(path, docFile, { contentType: docFile.type, upsert: false });
-    if (docErr) return { error: `Document upload failed: ${docErr.message}` };
   }
+
+  const now = Date.now();
+  const [logoResult, coverResult, docResult] = await Promise.all([
+    logoFile instanceof File && logoFile.size > 0
+      ? (async () => {
+          const ext = logoFile.name.split(".").pop()?.toLowerCase() || "png";
+          const path = `${businessId}/logo-${now}.${ext}`;
+          const { error: uploadErr } = await supabase.storage
+            .from("business-media")
+            .upload(path, logoFile, { contentType: logoFile.type, upsert: true });
+          if (uploadErr) return { error: `Logo upload failed: ${uploadErr.message}` };
+          return {
+            url: supabase.storage.from("business-media").getPublicUrl(path).data.publicUrl,
+          };
+        })()
+      : Promise.resolve(null),
+    coverFile instanceof File && coverFile.size > 0
+      ? (async () => {
+          const ext = coverFile.name.split(".").pop()?.toLowerCase() || "png";
+          const path = `${businessId}/cover-${now}.${ext}`;
+          const { error: uploadErr } = await supabase.storage
+            .from("business-media")
+            .upload(path, coverFile, { contentType: coverFile.type, upsert: true });
+          if (uploadErr) return { error: `Cover upload failed: ${uploadErr.message}` };
+          return {
+            url: supabase.storage.from("business-media").getPublicUrl(path).data.publicUrl,
+          };
+        })()
+      : Promise.resolve(null),
+    docFile instanceof File && docFile.size > 0
+      ? (async () => {
+          const safeName = docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const path = `${businessId}/${now}-${safeName}`;
+          const { error: docErr } = await supabase.storage
+            .from("verification-documents")
+            .upload(path, docFile, { contentType: docFile.type, upsert: false });
+          if (docErr) return { error: `Document upload failed: ${docErr.message}` };
+          return { ok: true };
+        })()
+      : Promise.resolve(null),
+  ]);
+
+  if (logoResult && "error" in logoResult) return { error: logoResult.error };
+  if (coverResult && "error" in coverResult) return { error: coverResult.error };
+  if (docResult && "error" in docResult) return { error: docResult.error };
+
+  if (logoResult && "url" in logoResult) logoUrl = logoResult.url;
+  if (coverResult && "url" in coverResult) coverUrl = coverResult.url;
 
   const days = [
     "monday",

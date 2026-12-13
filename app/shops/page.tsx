@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Coffee, MapPin, Search, Store } from "lucide-react";
+import { ArrowRight, Coffee, MapPin, Search, Star, Store } from "lucide-react";
 import { GENERAL_CATEGORIES } from "@/lib/types/domain";
 import { getMarketplaceData } from "@/lib/queries/marketplace";
 import { slugify } from "@/lib/validators/common";
@@ -166,12 +166,25 @@ async function ShopDirectoryContent({
                       {shop.description}
                     </p>
                   ) : null}
-                  {shop.address ? (
-                    <p className="flex items-center gap-1.5 text-xs text-muted">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
-                      <span className="truncate">{shop.address}</span>
-                    </p>
-                  ) : null}
+                  <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-muted">
+                    {shop.address ? (
+                      <p className="flex min-w-0 items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
+                        <span className="truncate">{shop.address}</span>
+                      </p>
+                    ) : (
+                      <span />
+                    )}
+                    {shop.averageRating !== null ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-foreground">
+                        <Star className="h-3.5 w-3.5 fill-warning text-warning" />
+                        {shop.averageRating.toFixed(1)}
+                        <span className="font-normal text-muted">
+                          ({shop.reviewCount})
+                        </span>
+                      </span>
+                    ) : null}
+                  </div>
                 </CardContent>
               </Card>
             </Link>

@@ -12,6 +12,8 @@ export type MarketplaceShop = {
   cover_image_url: string | null;
   address: string;
   status: BusinessStatus;
+  averageRating: number | null;
+  reviewCount: number;
 };
 
 export type MarketplaceProduct = {
@@ -58,7 +60,7 @@ export async function getMarketplaceData(filters?: {
     shopsQuery = shopsQuery.or(`name.ilike.%${q}%,tagline.ilike.%${q}%,address.ilike.%${q}%`);
   }
 
-  const [{ data: shops }, { data: categories }, { data: rawFeatured }] =
+  const [{ data: shops }, { data: categories }, { data: rawFeatured }, { data: reviewRows }] =
     await Promise.all([
       shopsQuery,
       supabase
@@ -77,7 +79,16 @@ export async function getMarketplaceData(filters?: {
         .in("business.status", ["active", "paused"])
         .order("created_at", { ascending: false })
         .limit(12),
+      supabase
+        .from("business_reviews")
+        .select("business_id, rating"),
     ]);
+
+  const ratingAgg = new Map<string, { sum: number; count: number }>();
+  for (const r of reviewRows ?? []) {
+    const prev = ratingAgg.get(r.business_id) ?? { sum: 0, count: 0 };
+    ratingAgg.set(r.business_id, { sum: prev.sum + r.rating, count: prev.count + 1 });
+  }
 
   const normalizedProducts: MarketplaceProduct[] = (rawFeatured ?? [])
     .map((p) => {
@@ -107,7 +118,14 @@ export async function getMarketplaceData(filters?: {
       return true;
     });
 
-  let filteredShops = (shops ?? []) as MarketplaceShop[];
+  let filteredShops: MarketplaceShop[] = (shops ?? []).map((shop) => {
+    const agg = ratingAgg.get(shop.id);
+    return {
+      ...(shop as Omit<MarketplaceShop, "averageRating" | "reviewCount">),
+      averageRating: agg ? agg.sum / agg.count : null,
+      reviewCount: agg ? agg.count : 0,
+    };
+  });
   if (categorySlug && filteredShops.length > 0 && !q) {
     // Keep shops that offer products in the selected category when filtering by category
     const { data: matchingProductBusinesses } = await supabase

@@ -112,13 +112,7 @@ export function SettingsManager({
             Storefront Profile, Media &amp; Hours
           </h2>
 
-          <form
-            action={async (formData) => {
-              await settingsAction(formData);
-              router.refresh();
-            }}
-            className="space-y-4"
-          >
+          <form action={settingsAction} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <label className="text-xs font-semibold">Shop name *</label>
