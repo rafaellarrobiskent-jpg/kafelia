@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertOctagon, Copy, FileText, PauseCircle, PlayCircle, Repeat } from "lucide-react";
 import {
@@ -56,6 +56,36 @@ export function SettingsManager({
   );
   const [pending, startTransition] = useTransition();
   const [copied, setCopied] = useState(false);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (logoPreview) URL.revokeObjectURL(logoPreview);
+    };
+  }, [logoPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (coverPreview) URL.revokeObjectURL(coverPreview);
+    };
+  }, [coverPreview]);
+
+  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setLogoPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }
+
+  function handleCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setCoverPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }
 
   const isClosed = business.status === "closed";
 
@@ -154,13 +184,20 @@ export function SettingsManager({
                 <label className="text-xs font-semibold text-foreground">
                   Business Logo (Shop Avatar)
                 </label>
-                {business.logo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={business.logo_url}
-                    alt={`${business.name} logo`}
-                    className="h-16 w-16 rounded-2xl border border-border-warm object-cover"
-                  />
+                {logoPreview || business.logo_url ? (
+                  <div className="space-y-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={logoPreview ?? business.logo_url ?? ""}
+                      alt={`${business.name} logo preview`}
+                      className="h-20 w-20 rounded-2xl border border-border-warm object-cover shadow-xs"
+                    />
+                    {logoPreview ? (
+                      <p className="text-[11px] font-medium text-accent">
+                        Preview selected — click Save Settings below to upload.
+                      </p>
+                    ) : null}
+                  </div>
                 ) : (
                   <p className="text-[11px] text-muted">No logo uploaded yet.</p>
                 )}
@@ -168,6 +205,7 @@ export function SettingsManager({
                   name="logo"
                   type="file"
                   disabled={isClosed}
+                  onChange={handleLogoChange}
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   className="block w-full text-xs text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-accent-soft file:px-3 file:py-2 file:text-xs file:font-semibold file:text-accent"
                 />
@@ -176,13 +214,20 @@ export function SettingsManager({
                 <label className="text-xs font-semibold text-foreground">
                   Storefront Cover Photo (Banner)
                 </label>
-                {business.cover_image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={business.cover_image_url}
-                    alt={`${business.name} cover`}
-                    className="h-16 w-full rounded-xl border border-border-warm object-cover"
-                  />
+                {coverPreview || business.cover_image_url ? (
+                  <div className="space-y-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverPreview ?? business.cover_image_url ?? ""}
+                      alt={`${business.name} cover preview`}
+                      className="h-24 w-full rounded-xl border border-border-warm object-cover shadow-xs"
+                    />
+                    {coverPreview ? (
+                      <p className="text-[11px] font-medium text-accent">
+                        Preview selected — click Save Settings below to upload.
+                      </p>
+                    ) : null}
+                  </div>
                 ) : (
                   <p className="text-[11px] text-muted">No cover photo uploaded yet.</p>
                 )}
@@ -190,6 +235,7 @@ export function SettingsManager({
                   name="cover"
                   type="file"
                   disabled={isClosed}
+                  onChange={handleCoverChange}
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   className="block w-full text-xs text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-accent-soft file:px-3 file:py-2 file:text-xs file:font-semibold file:text-accent"
                 />

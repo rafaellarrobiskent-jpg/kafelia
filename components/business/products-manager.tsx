@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Coffee, Pencil, Plus, Trash2 } from "lucide-react";
 import {
@@ -70,6 +70,21 @@ function ProductForm({
     editingProduct?.id ?? null
   );
   const [state, action, pending] = useActionState(boundAction, INITIAL_STATE);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setImagePreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }
 
   const drinkCategories = categories.filter((c) => c.menu_group === "drinks");
   const foodCategories = categories.filter((c) => c.menu_group === "food");
@@ -152,10 +167,19 @@ function ProductForm({
           <label htmlFor="prod-image" className="text-xs font-semibold text-foreground">
             Product image
           </label>
+          {imagePreview || editingProduct?.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imagePreview ?? editingProduct?.image_url ?? ""}
+              alt="Product preview"
+              className="h-16 w-16 rounded-xl border border-border-warm object-cover"
+            />
+          ) : null}
           <input
             id="prod-image"
             name="image"
             type="file"
+            onChange={handleImageChange}
             accept="image/jpeg,image/png,image/webp,image/avif"
             className="block w-full text-xs text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-accent-soft file:px-3 file:py-2 file:text-xs file:font-semibold file:text-accent"
           />

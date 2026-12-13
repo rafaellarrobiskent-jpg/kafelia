@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { updateProfileAction, type ProfileActionState } from "@/lib/actions/profile";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,21 @@ export function ProfileForm({
     updateProfileAction,
     INITIAL_STATE
   );
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }
 
   return (
     <form action={action} className="space-y-4">
@@ -66,10 +81,19 @@ export function ProfileForm({
         <label htmlFor="avatar" className="text-xs font-semibold text-foreground">
           Profile avatar image (optional, max 5 MB)
         </label>
+        {avatarPreview ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={avatarPreview}
+            alt="Selected avatar preview"
+            className="h-16 w-16 rounded-full border border-border-warm object-cover"
+          />
+        ) : null}
         <input
           id="avatar"
           name="avatar"
           type="file"
+          onChange={handleAvatarChange}
           accept="image/jpeg,image/png,image/webp,image/avif"
           className="block w-full text-xs text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-accent-soft file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-accent hover:file:bg-accent-soft/80"
         />
