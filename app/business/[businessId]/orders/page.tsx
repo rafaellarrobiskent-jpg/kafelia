@@ -85,6 +85,7 @@ async function BusinessOrdersContent({
         <OrdersManager
           businessId={businessId}
           orders={hydratedOrders}
+          isOwner={access.isOwner}
           canManageOrders={access.isOwner || access.permissions.can_manage_orders}
           canConfirmPayments={access.isOwner || access.permissions.can_confirm_payments}
         />

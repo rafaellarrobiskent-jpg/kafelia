@@ -74,6 +74,52 @@ export async function confirmCashPaymentAction(
   return { ok: true };
 }
 
+export async function deleteBusinessOrderAction(
+  businessId: string,
+  orderId: string
+) {
+  const access = await requireBusinessAccess(businessId);
+  if (!access.isOwner) {
+    return { error: "Only the business owner can delete order history." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_business_order", {
+    p_business_id: businessId,
+    p_order_id: orderId,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/business/${businessId}/orders`);
+  revalidatePath(`/business/${businessId}/overview`);
+  revalidatePath("/orders");
+  return { ok: true };
+}
+
+export async function clearBusinessOrderHistoryAction(businessId: string) {
+  const access = await requireBusinessAccess(businessId);
+  if (!access.isOwner) {
+    return { error: "Only the business owner can clear order history." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("clear_business_order_history", {
+    p_business_id: businessId,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/business/${businessId}/orders`);
+  revalidatePath(`/business/${businessId}/overview`);
+  revalidatePath("/orders");
+  return { ok: true, deletedCount: Number(data ?? 0) };
+}
+
 const ingredientSchema = z.object({
   name: z.string().trim().min(1, "Ingredient name is required.").max(100),
   unit: z.string().trim().min(1, "Unit is required.").max(24),

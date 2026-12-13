@@ -11,10 +11,11 @@ import { sanitizeRedirectPath } from "@/lib/validators/common";
 async function RegisterHub({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; role?: string }>;
+  searchParams: Promise<{ next?: string; role?: string; deleted?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = sanitizeRedirectPath(params.next, "/");
+  const accountDeleted = params.deleted === "1";
 
   if (params.role === "customer" || params.role === "owner") {
     const initialRole: SignupRoleOption = params.role;
@@ -60,6 +61,13 @@ async function RegisterHub({
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8">
+      {accountDeleted ? (
+        <div className="rounded-2xl border border-matcha/30 bg-matcha-soft px-4 py-3.5 text-center text-sm font-medium text-matcha">
+          Your previous account has been permanently deleted. You can create a new
+          Kafélia account below anytime.
+        </div>
+      ) : null}
+
       <div className="space-y-2 text-center">
         <h1 className="font-display text-3xl font-bold text-foreground">
           Join Kafélia

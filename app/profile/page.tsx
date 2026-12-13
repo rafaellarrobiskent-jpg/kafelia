@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AvatarWithBorder, type BorderVisualStyle } from "@/components/ui/avatar-with-border";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { BorderVault, type OwnedBorder } from "@/components/profile/border-vault";
+import { DeleteAccountCard } from "@/components/profile/delete-account-card";
 import { Button } from "@/components/ui/button";
 
 async function ProfileContent() {
@@ -144,6 +145,8 @@ async function ProfileContent() {
           />
         </CardContent>
       </Card>
+
+      <DeleteAccountCard />
     </div>
   );
 }

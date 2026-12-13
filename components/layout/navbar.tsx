@@ -4,6 +4,7 @@ import { ShoppingBag, Store, Sparkles, UserCheck } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarWithBorder, type BorderVisualStyle } from "@/components/ui/avatar-with-border";
+import { BusinessOrderNotifier } from "@/components/layout/business-order-notifier";
 import { MobileNavMenu } from "@/components/layout/mobile-nav-menu";
 
 async function NavAuthSection() {
@@ -49,20 +50,48 @@ async function NavAuthSection() {
     );
   }
 
-  const [{ data: profile }, { data: cart }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select(
-        "full_name, avatar_url, equipped_border:profile_borders(slug, css_config)"
-      )
-      .eq("id", userId)
-      .maybeSingle(),
-    supabase
-      .from("carts")
-      .select("id, cart_items(quantity)")
-      .eq("user_id", userId)
-      .maybeSingle(),
-  ]);
+  const [{ data: profile }, { data: cart }, { data: ownedBiz }, { data: staffBiz }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select(
+          "full_name, avatar_url, equipped_border:profile_borders(slug, css_config)"
+        )
+        .eq("id", userId)
+        .maybeSingle(),
+      supabase
+        .from("carts")
+        .select("id, cart_items(quantity)")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      supabase
+        .from("businesses")
+        .select("id")
+        .eq("owner_id", userId)
+        .neq("status", "closed"),
+      supabase
+        .from("business_memberships")
+        .select("business_id")
+        .eq("user_id", userId)
+        .eq("status", "active"),
+    ]);
+
+  const managedBusinessIds = Array.from(
+    new Set([
+      ...(ownedBiz ?? []).map((b) => b.id),
+      ...(staffBiz ?? []).map((m) => m.business_id),
+    ])
+  );
+
+  let initialPendingCount = 0;
+  if (managedBusinessIds.length > 0) {
+    const { count } = await supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .in("business_id", managedBusinessIds)
+      .eq("status", "pending");
+    initialPendingCount = count ?? 0;
+  }
 
   const cartCount = Array.isArray(cart?.cart_items)
     ? cart.cart_items.reduce(
@@ -77,6 +106,10 @@ async function NavAuthSection() {
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
+      {managedBusinessIds.length > 0 ? (
+        <BusinessOrderNotifier initialPendingCount={initialPendingCount} />
+      ) : null}
+
       <Link
         href="/cart"
         className="relative flex h-10 items-center gap-2 rounded-xl border border-border-warm bg-surface px-3 text-sm font-medium text-foreground hover:bg-surface-muted transition-colors"

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireBusinessAccess } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
 import { BusinessSidebar } from "@/components/business/business-sidebar";
 import { BusinessStatusBadge } from "@/components/ui/status-badge";
 
@@ -14,6 +15,12 @@ async function BusinessLayoutInner({
 }) {
   const { businessId } = await params;
   const access = await requireBusinessAccess(businessId);
+  const supabase = await createClient();
+  const { count: pendingOrderCount } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", access.business.id)
+    .eq("status", "pending");
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -36,6 +43,7 @@ async function BusinessLayoutInner({
           role={access.role}
           isOwner={access.isOwner}
           permissions={access.permissions}
+          pendingOrderCount={pendingOrderCount ?? 0}
         />
         <div className="min-w-0 flex-1">{children}</div>
       </div>

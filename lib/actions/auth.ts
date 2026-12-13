@@ -265,3 +265,29 @@ export async function logoutAction() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+export async function deleteMyAccountAction(
+  _prevState: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const confirmation = String(formData.get("confirmation") ?? "").trim();
+  if (confirmation !== "DELETE") {
+    return { error: 'Please type "DELETE" in all caps to confirm account deletion.' };
+  }
+
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) {
+    return { error: "You must be signed in to delete your account." };
+  }
+
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    metric("auth.account_delete", 1, { outcome: "error" });
+    return { error: error.message };
+  }
+
+  await supabase.auth.signOut();
+  metric("auth.account_delete", 1, { outcome: "success" });
+  redirect("/register?deleted=1");
+}

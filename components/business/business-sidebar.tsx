@@ -21,6 +21,7 @@ export function BusinessSidebar({
   role,
   isOwner,
   permissions,
+  pendingOrderCount = 0,
 }: {
   businessId: string;
   businessName: string;
@@ -28,6 +29,7 @@ export function BusinessSidebar({
   role: "owner" | StaffRole;
   isOwner: boolean;
   permissions: BusinessPermissions;
+  pendingOrderCount?: number;
 }) {
   const pathname = usePathname();
 
@@ -109,7 +111,18 @@ export function BusinessSidebar({
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              <span className="flex-1">{item.label}</span>
+              {item.label === "Orders" && pendingOrderCount > 0 ? (
+                <span
+                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                    active
+                      ? "bg-white text-accent"
+                      : "bg-danger text-white animate-pulse"
+                  }`}
+                >
+                  {pendingOrderCount}
+                </span>
+              ) : null}
             </Link>
           );
         })}
