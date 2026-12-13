@@ -11,10 +11,12 @@ export function ProfileForm({
   fullName,
   email,
   location,
+  phone,
 }: {
   fullName: string;
   email: string;
   location: string;
+  phone: string;
 }) {
   const [state, action, pending] = useActionState(
     updateProfileAction,
@@ -72,8 +74,24 @@ export function ProfileForm({
           placeholder="e.g., Cebu City, Lahug"
         />
         <p className="text-[11px] text-muted">
-          Shown to coffee shops when you place a pickup order so they know what area you
-          are from.
+          Shown to coffee shops when you place an order so they know where you are located.
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="phone" className="text-xs font-semibold text-foreground">
+          Phone Number
+        </label>
+        <Input
+          id="phone"
+          name="phone"
+          type="tel"
+          maxLength={30}
+          defaultValue={phone}
+          placeholder="e.g., 0917 123 4567"
+        />
+        <p className="text-[11px] text-muted">
+          Shown to the coffee shop and driver so they can call or text you about your order.
         </p>
       </div>
 

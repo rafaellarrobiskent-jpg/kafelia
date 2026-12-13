@@ -15,8 +15,12 @@ const initialState: ProfileActionState = {};
 
 export function LocationOnboardingModal({
   userName,
+  initialLocation = "",
+  initialPhone = "",
 }: {
   userName: string;
+  initialLocation?: string;
+  initialPhone?: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -74,8 +78,8 @@ export function LocationOnboardingModal({
             Welcome, {userName.split(" ")[0]}!
           </h2>
           <p className="text-xs leading-relaxed text-muted sm:text-sm">
-            Where are you located? Adding your barangay, street, or city helps
-            local coffee shops know where your order is coming from.
+            Please add your location and phone number so local coffee shops and
+            drivers know where you are and can contact you about your order.
           </p>
         </div>
 
@@ -93,7 +97,26 @@ export function LocationOnboardingModal({
               required
               autoFocus
               maxLength={150}
+              defaultValue={initialLocation}
               placeholder="e.g. Magsaysay 17-2, Purok Dagatnon"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboarding-phone"
+              className="text-xs font-semibold text-foreground"
+            >
+              Phone Number *
+            </label>
+            <Input
+              id="onboarding-phone"
+              name="phone"
+              type="tel"
+              required
+              maxLength={30}
+              defaultValue={initialPhone}
+              placeholder="e.g. 0917 123 4567"
             />
           </div>
 
@@ -106,7 +129,7 @@ export function LocationOnboardingModal({
           <div className="flex flex-col gap-2">
             <Button type="submit" disabled={pending} className="w-full">
               <Check className="h-4 w-4" />
-              {pending ? "Saving location..." : "Save Location & Continue"}
+              {pending ? "Saving details..." : "Save & Continue"}
             </Button>
             <button
               type="button"

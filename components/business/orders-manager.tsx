@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Banknote, BellRing, CheckCircle2, MapPin, Trash2, XCircle } from "lucide-react";
+import { Banknote, BellRing, CheckCircle2, MapPin, Phone, Trash2, XCircle } from "lucide-react";
 import {
   clearBusinessOrderHistoryAction,
   confirmCashPaymentAction,
@@ -36,6 +36,7 @@ export type BusinessOrderRow = {
   created_at: string;
   customerName: string;
   customerLocation: string;
+  customerPhone?: string;
   items: BusinessOrderItem[];
 };
 
@@ -230,13 +231,29 @@ export function OrdersManager({
                   Customer: <strong className="text-foreground">{order.customerName}</strong>{" "}
                   • {new Date(order.created_at).toLocaleString()}
                 </p>
-                <p className="inline-flex items-center gap-1 text-xs text-muted">
-                  <MapPin className="h-3.5 w-3.5 text-accent" />
-                  Location:{" "}
-                  <strong className="text-foreground">
-                    {order.customerLocation || "Not provided"}
-                  </strong>
-                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <p className="inline-flex items-center gap-1 text-xs text-muted">
+                    <MapPin className="h-3.5 w-3.5 text-accent" />
+                    Location:{" "}
+                    <strong className="text-foreground">
+                      {order.customerLocation || "Not provided"}
+                    </strong>
+                  </p>
+                  <p className="inline-flex items-center gap-1 text-xs text-muted">
+                    <Phone className="h-3.5 w-3.5 text-accent" />
+                    Phone:{" "}
+                    {order.customerPhone ? (
+                      <a
+                        href={`tel:${order.customerPhone}`}
+                        className="font-semibold text-accent hover:underline"
+                      >
+                        {order.customerPhone}
+                      </a>
+                    ) : (
+                      <strong className="text-foreground">Not provided</strong>
+                    )}
+                  </p>
+                </div>
               </div>
 
               <p className="font-mono text-lg font-bold text-accent">

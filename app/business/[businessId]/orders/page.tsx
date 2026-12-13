@@ -22,7 +22,7 @@ async function BusinessOrdersContent({
     supabase
       .from("orders")
       .select(
-        "id, order_number, status, payment_status, total_cents, customer_note, created_at, customer:profiles(full_name, email, location)"
+        "id, order_number, status, payment_status, total_cents, customer_note, created_at, customer:profiles(full_name, email, location, phone)"
       )
       .eq("business_id", businessId)
       .order("created_at", { ascending: false }),
@@ -59,6 +59,7 @@ async function BusinessOrdersContent({
       created_at: order.created_at,
       customerName: cust?.full_name || cust?.email || "Customer",
       customerLocation: cust?.location || "",
+      customerPhone: cust?.phone || "",
       items: orderItems,
     };
   });

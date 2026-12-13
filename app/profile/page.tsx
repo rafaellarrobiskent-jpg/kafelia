@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { LogOut, MapPin, Store, Sparkles } from "lucide-react";
+import { LogOut, MapPin, Phone, Store, Sparkles } from "lucide-react";
 import { requireVerifiedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { logoutAction } from "@/lib/actions/auth";
@@ -23,7 +23,7 @@ async function ProfileContent() {
     supabase
       .from("profiles")
       .select(
-        "id, email, full_name, location, avatar_url, equipped_border_id, equipped_border:profile_borders(id, slug, name, css_config)"
+        "id, email, full_name, location, phone, avatar_url, equipped_border_id, equipped_border:profile_borders(id, slug, name, css_config)"
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -85,6 +85,10 @@ async function ProfileContent() {
                 <MapPin className="h-3.5 w-3.5 text-accent" />
                 {profile?.location ? profile.location : "Location not set yet"}
               </p>
+              <p className="inline-flex items-center justify-center gap-1 text-xs text-muted">
+                <Phone className="h-3.5 w-3.5 text-accent" />
+                {profile?.phone ? profile.phone : "Phone number not set yet"}
+              </p>
               <p className="text-xs font-medium text-accent">
                 {equippedBorder
                   ? `Active Border: ${
@@ -130,6 +134,7 @@ async function ProfileContent() {
               fullName={profile?.full_name ?? ""}
               email={profile?.email ?? user.email ?? ""}
               location={profile?.location ?? ""}
+              phone={profile?.phone ?? ""}
             />
           </CardContent>
         </Card>

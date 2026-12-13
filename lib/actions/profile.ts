@@ -23,6 +23,12 @@ const profileSchema = z.object({
     .max(150, "Location must be 150 characters or fewer.")
     .optional()
     .default(""),
+  phone: z
+    .string()
+    .trim()
+    .max(30, "Phone number must be 30 characters or fewer.")
+    .optional()
+    .default(""),
 });
 
 export async function updateProfileAction(
@@ -32,6 +38,7 @@ export async function updateProfileAction(
   const parsed = profileSchema.safeParse({
     fullName: formData.get("fullName"),
     location: formData.get("location") ?? "",
+    phone: formData.get("phone") ?? "",
   });
 
   if (!parsed.success) {
@@ -71,10 +78,12 @@ export async function updateProfileAction(
   const updatePayload: {
     full_name: string;
     location: string;
+    phone: string;
     avatar_url?: string;
   } = {
     full_name: parsed.data.fullName,
     location: parsed.data.location,
+    phone: parsed.data.phone,
   };
   if (avatarUrl) updatePayload.avatar_url = avatarUrl;
 
@@ -99,6 +108,11 @@ const quickLocationSchema = z.object({
     .trim()
     .min(2, "Please enter your barangay, street, or city.")
     .max(150, "Location must be 150 characters or fewer."),
+  phone: z
+    .string()
+    .trim()
+    .min(7, "Please enter a valid mobile or phone number.")
+    .max(30, "Phone number must be 30 characters or fewer."),
 });
 
 export async function saveUserLocationAction(
@@ -107,11 +121,12 @@ export async function saveUserLocationAction(
 ): Promise<ProfileActionState> {
   const parsed = quickLocationSchema.safeParse({
     location: formData.get("location") ?? "",
+    phone: formData.get("phone") ?? "",
   });
 
   if (!parsed.success) {
     return {
-      error: parsed.error.issues[0]?.message ?? "Please enter a valid location.",
+      error: parsed.error.issues[0]?.message ?? "Please enter your location and phone number.",
     };
   }
 
@@ -122,7 +137,10 @@ export async function saveUserLocationAction(
 
   const { error } = await supabase
     .from("profiles")
-    .update({ location: parsed.data.location })
+    .update({
+      location: parsed.data.location,
+      phone: parsed.data.phone,
+    })
     .eq("id", user.id);
 
   if (error) {
