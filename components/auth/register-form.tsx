@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Coffee, Store } from "lucide-react";
 import { registerAction, type AuthFormState } from "@/lib/actions/auth";
 import { Input } from "@/components/ui/input";
@@ -188,6 +189,18 @@ export function RegisterForm({
               ? "Sign up as Business Owner"
               : "Sign up as Customer"}
         </Button>
+
+        <p className="text-center text-[11px] leading-relaxed text-muted">
+          By creating an account, you agree to Kafélia&apos;s{" "}
+          <Link href="/terms" className="font-medium text-accent hover:underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-medium text-accent hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
     </div>
   );

@@ -345,15 +345,15 @@ export default function HomePage(props: {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl border border-border-warm bg-gradient-to-br from-[#2B1B13] via-[#3A2419] to-[#563320] px-6 py-12 text-[#FAF6F0] shadow-xl sm:px-10 sm:py-16">
-        <div className="relative z-10 grid gap-10 lg:grid-cols-[1.3fr_0.9fr] lg:items-center">
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium tracking-wide text-[#F7EADF]">
+      <section className="relative overflow-hidden rounded-3xl border border-border-warm bg-gradient-to-br from-[#2B1B13] via-[#3A2419] to-[#563320] px-5 py-8 text-[#FAF6F0] shadow-xl sm:px-10 sm:py-16">
+        <div className="relative z-10 grid gap-8 lg:grid-cols-[1.3fr_0.9fr] lg:items-center lg:gap-10">
+          <div className="space-y-4 sm:space-y-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium tracking-wide text-[#F7EADF] sm:px-3.5 sm:text-xs">
               <Coffee className="h-3.5 w-3.5 text-[#E8B878]" />
-              Pickup-Only Coffee Marketplace • Cash on Pickup
+              Local Coffee &amp; Food Marketplace • COD &amp; Store Pickup
             </span>
 
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="font-display text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-tight lg:text-5xl">
               Order ahead from local coffee shops. Pick up fresh at the bar.
             </h1>
 

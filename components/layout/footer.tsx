@@ -35,10 +35,10 @@ export function Footer() {
             For Coffee Shops
           </Link>
           <Link href="/privacy" className="hover:text-foreground transition-colors">
-            Privacy
+            Privacy Policy
           </Link>
           <Link href="/terms" className="hover:text-foreground transition-colors">
-            Terms
+            Terms of Service
           </Link>
         </nav>
       </div>

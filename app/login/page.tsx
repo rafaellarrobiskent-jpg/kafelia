@@ -49,6 +49,15 @@ async function LoginCard({
               Sign up as Business Owner
             </Link>
           </div>
+          <p className="pt-2 text-[11px] text-muted">
+            <Link href="/privacy" className="hover:text-foreground hover:underline">
+              Privacy Policy
+            </Link>{" "}
+            •{" "}
+            <Link href="/terms" className="hover:text-foreground hover:underline">
+              Terms of Service
+            </Link>
+          </p>
         </div>
       </CardContent>
     </Card>

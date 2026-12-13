@@ -36,12 +36,13 @@ export default function TermsOfServicePage() {
 
           <section className="space-y-2">
             <h2 className="font-display text-lg font-semibold text-foreground">
-              2. Pickup-Only Orders &amp; Cash on Pickup
+              2. Orders, COD &amp; Store Pickup
             </h2>
             <p className="text-muted">
-              All orders placed through Kafélia are for counter pickup at the
-              selected coffee shop and are settled via Cash on Pickup unless otherwise
-              supported in a future update. Each order belongs to a single coffee shop.
+              Orders placed through Kafélia are settled via Cash on Delivery (COD) or
+              Store Pickup at the selected coffee shop unless otherwise supported in a
+              future update. Each order belongs to a single coffee shop, and business
+              owners may not place customer orders from their own shop.
             </p>
           </section>
 

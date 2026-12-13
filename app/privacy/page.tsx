@@ -28,9 +28,10 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p className="text-muted">
               When you register or sign in to Kafélia using email and password or
-              Google Sign-In, we store your name, email address, and optional profile
-              avatar so you can browse coffee shops, place pickup orders, manage shop
-              storefronts, and equip earned profile borders.
+              Google Sign-In, we store your name, email address, general location
+              (City / Barangay / Area), and optional profile avatar so you can browse
+              coffee shops, place drinks and food orders, manage shop storefronts, and
+              equip earned profile borders.
             </p>
           </section>
 
@@ -44,8 +45,9 @@ export default function PrivacyPolicyPage() {
                 business workspaces.
               </li>
               <li>
-                Share pickup order details (items, customizations, and customer name)
-                exclusively with the independent coffee shop fulfilling your order.
+                Share order details (items, customizations, customer name, and customer
+                location) exclusively with the independent coffee shop fulfilling your
+                order.
               </li>
               <li>
                 Track event participation and grant earned profile borders to your
@@ -68,12 +70,12 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2">
             <h2 className="font-display text-lg font-semibold text-foreground">
-              4. Payments &amp; Pickup Scope
+              4. Payments &amp; Order Fulfillment
             </h2>
             <p className="text-muted">
-              Kafélia currently operates as a pickup-only platform using Cash on
-              Pickup at the coffee shop counter. We do not collect or store payment
-              card numbers or delivery home addresses.
+              Kafélia settles orders through Cash on Delivery (COD) or Store Pickup at
+              the coffee shop. We do not collect or store credit/debit card numbers or
+              bank account credentials.
             </p>
           </section>
 
