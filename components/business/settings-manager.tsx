@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertOctagon, Copy, FileText, PauseCircle, PlayCircle, Repeat } from "lucide-react";
+import { AlertOctagon, Copy, Crop, FileText, PauseCircle, PlayCircle, Repeat } from "lucide-react";
 import {
   cancelOwnershipTransferAction,
   closeBusinessPermanentlyAction,
@@ -14,6 +14,10 @@ import {
 import { type BusinessStatus } from "@/lib/types/domain";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  ImageCropperModal,
+  type ImageCropSpec,
+} from "@/components/ui/image-cropper-modal";
 import { Input, Textarea } from "@/components/ui/input";
 
 const INITIAL_STATE: BusinessFormState = {};
@@ -58,6 +62,32 @@ export function SettingsManager({
   const [copied, setCopied] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [logoSourceFile, setLogoSourceFile] = useState<File | null>(null);
+  const [coverSourceFile, setCoverSourceFile] = useState<File | null>(null);
+  const [activeCrop, setActiveCrop] = useState<{
+    target: "logo" | "cover";
+    file: File;
+    spec: ImageCropSpec;
+  } | null>(null);
+
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const coverInputRef = useRef<HTMLInputElement | null>(null);
+
+  const LOGO_CROP_SPEC: ImageCropSpec = {
+    title: "Crop Business Logo",
+    aspect: 1,
+    outputWidth: 512,
+    outputHeight: 512,
+    fileName: "shop-logo.jpg",
+  };
+
+  const COVER_CROP_SPEC: ImageCropSpec = {
+    title: "Crop Storefront Cover Photo",
+    aspect: 16 / 6,
+    outputWidth: 1280,
+    outputHeight: 480,
+    fileName: "shop-cover.jpg",
+  };
 
   useEffect(() => {
     return () => {
@@ -71,20 +101,53 @@ export function SettingsManager({
     };
   }, [coverPreview]);
 
+  function assignFileToInput(input: HTMLInputElement | null, file: File) {
+    if (!input) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+  }
+
   function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    setLogoPreview((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return file ? URL.createObjectURL(file) : null;
-    });
+    if (!file) return;
+    setLogoSourceFile(file);
+    setActiveCrop({ target: "logo", file, spec: LOGO_CROP_SPEC });
   }
 
   function handleCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    setCoverPreview((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return file ? URL.createObjectURL(file) : null;
-    });
+    if (!file) return;
+    setCoverSourceFile(file);
+    setActiveCrop({ target: "cover", file, spec: COVER_CROP_SPEC });
+  }
+
+  function handleCropApply(croppedFile: File, previewUrl: string) {
+    if (!activeCrop) return;
+    if (activeCrop.target === "logo") {
+      assignFileToInput(logoInputRef.current, croppedFile);
+      setLogoPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return previewUrl;
+      });
+    } else {
+      assignFileToInput(coverInputRef.current, croppedFile);
+      setCoverPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return previewUrl;
+      });
+    }
+    setActiveCrop(null);
+  }
+
+  function handleCropCancel() {
+    if (activeCrop?.target === "logo" && !logoPreview && logoInputRef.current) {
+      logoInputRef.current.value = "";
+    }
+    if (activeCrop?.target === "cover" && !coverPreview && coverInputRef.current) {
+      coverInputRef.current.value = "";
+    }
+    setActiveCrop(null);
   }
 
   const isClosed = business.status === "closed";
@@ -105,6 +168,16 @@ export function SettingsManager({
 
   return (
     <div className="space-y-8">
+      {activeCrop ? (
+        <ImageCropperModal
+          key={`${activeCrop.target}-${activeCrop.file.name}-${activeCrop.file.lastModified}`}
+          file={activeCrop.file}
+          spec={activeCrop.spec}
+          onCancel={handleCropCancel}
+          onApply={handleCropApply}
+        />
+      ) : null}
+
       {/* Business Profile & Hours */}
       <Card>
         <CardContent className="space-y-5 p-6">
@@ -187,15 +260,34 @@ export function SettingsManager({
                       className="h-20 w-20 rounded-2xl border border-border-warm object-cover shadow-xs"
                     />
                     {logoPreview ? (
-                      <p className="text-[11px] font-medium text-accent">
-                        Preview selected — click Save Settings below to upload.
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[11px] font-medium text-accent">
+                          Cropped preview ready — click Save Settings to upload.
+                        </p>
+                        {logoSourceFile ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveCrop({
+                                target: "logo",
+                                file: logoSourceFile,
+                                spec: LOGO_CROP_SPEC,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground underline hover:text-accent cursor-pointer"
+                          >
+                            <Crop className="h-3 w-3" />
+                            Re-crop
+                          </button>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
                 ) : (
                   <p className="text-[11px] text-muted">No logo uploaded yet.</p>
                 )}
                 <input
+                  ref={logoInputRef}
                   name="logo"
                   type="file"
                   disabled={isClosed}
@@ -217,15 +309,34 @@ export function SettingsManager({
                       className="h-24 w-full rounded-xl border border-border-warm object-cover shadow-xs"
                     />
                     {coverPreview ? (
-                      <p className="text-[11px] font-medium text-accent">
-                        Preview selected — click Save Settings below to upload.
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[11px] font-medium text-accent">
+                          Cropped preview ready — click Save Settings to upload.
+                        </p>
+                        {coverSourceFile ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveCrop({
+                                target: "cover",
+                                file: coverSourceFile,
+                                spec: COVER_CROP_SPEC,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground underline hover:text-accent cursor-pointer"
+                          >
+                            <Crop className="h-3 w-3" />
+                            Re-crop
+                          </button>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
                 ) : (
                   <p className="text-[11px] text-muted">No cover photo uploaded yet.</p>
                 )}
                 <input
+                  ref={coverInputRef}
                   name="cover"
                   type="file"
                   disabled={isClosed}
