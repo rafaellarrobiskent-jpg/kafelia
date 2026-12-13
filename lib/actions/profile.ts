@@ -93,6 +93,48 @@ export async function updateProfileAction(
   return { success: "Profile updated." };
 }
 
+const quickLocationSchema = z.object({
+  location: z
+    .string()
+    .trim()
+    .min(2, "Please enter your barangay, street, or city.")
+    .max(150, "Location must be 150 characters or fewer."),
+});
+
+export async function saveUserLocationAction(
+  _prevState: ProfileActionState,
+  formData: FormData
+): Promise<ProfileActionState> {
+  const parsed = quickLocationSchema.safeParse({
+    location: formData.get("location") ?? "",
+  });
+
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Please enter a valid location.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData?.user;
+  if (!user) return { error: "Authentication required." };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ location: parsed.data.location })
+    .eq("id", user.id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  metric("profile.location_onboarding", 1, { outcome: "success" });
+  revalidatePath("/profile");
+  revalidatePath("/", "layout");
+  return { success: "Location saved!" };
+}
+
 export async function equipBorderAction(borderId: string | null) {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();

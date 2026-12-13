@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarWithBorder, type BorderVisualStyle } from "@/components/ui/avatar-with-border";
 import { BusinessOrderNotifier } from "@/components/layout/business-order-notifier";
+import { LocationOnboardingModal } from "@/components/layout/location-onboarding-modal";
 import { MobileNavMenu } from "@/components/layout/mobile-nav-menu";
 
 async function NavAuthSection() {
@@ -55,7 +56,7 @@ async function NavAuthSection() {
       supabase
         .from("profiles")
         .select(
-          "full_name, avatar_url, equipped_border:profile_borders(slug, css_config)"
+          "full_name, location, avatar_url, equipped_border:profile_borders(slug, css_config)"
         )
         .eq("id", userId)
         .maybeSingle(),
@@ -104,8 +105,14 @@ async function NavAuthSection() {
     ? profile?.equipped_border[0]
     : profile?.equipped_border;
 
+  const needsLocation = !profile?.location?.trim();
+
   return (
     <div className="flex items-center gap-2 sm:gap-3">
+      {needsLocation ? (
+        <LocationOnboardingModal userName={profile?.full_name || "Friend"} />
+      ) : null}
+
       {managedBusinessIds.length > 0 ? (
         <BusinessOrderNotifier initialPendingCount={initialPendingCount} />
       ) : null}
