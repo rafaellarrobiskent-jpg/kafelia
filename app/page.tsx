@@ -354,7 +354,7 @@ export default function HomePage(props: {
             </span>
 
             <h1 className="font-display text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-tight lg:text-5xl">
-              Order ahead from local coffee shops. Pick up fresh at the bar.
+              Order fresh from local coffee shops. Delivered or ready for pickup.
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-[#E6DACE] sm:text-base">
@@ -384,11 +384,11 @@ export default function HomePage(props: {
             <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
               <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
                 <Timer className="h-4 w-4 text-[#E8B878]" />
-                No Delivery Fees, No Riders
+                Cash on Delivery &amp; Store Pickup
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#E6DACE]">
-                Every order is prepared fresh for pickup. Pay cash directly at the counter
-                when you collect your drink.
+                Every order is prepared fresh to order. Pay cash upon delivery (COD) or
+                when you collect your order at the shop.
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
