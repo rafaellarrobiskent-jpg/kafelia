@@ -26,11 +26,13 @@ async function AdminReportsContent() {
 
     return {
       id: r.id,
-      target_type: r.target_type as "user" | "business",
+      target_type: r.target_type as "bug" | "user" | "business",
       targetLabel:
-        r.target_type === "business"
-          ? tBiz?.name || "Business"
-          : tUser?.full_name || tUser?.email || "User",
+        r.target_type === "bug"
+          ? "Bug / Technical Issue"
+          : r.target_type === "business"
+            ? tBiz?.name || "Business"
+            : tUser?.full_name || tUser?.email || "User",
       reporterLabel: rep?.full_name || rep?.email || "Anonymous",
       reason: r.reason,
       details: r.details ?? "",

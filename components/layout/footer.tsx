@@ -34,6 +34,9 @@ export function Footer() {
           <Link href="/business" className="hover:text-foreground transition-colors">
             For Coffee Shops
           </Link>
+          <Link href="/report" className="hover:text-foreground transition-colors">
+            Report a Bug
+          </Link>
           <Link href="/privacy" className="hover:text-foreground transition-colors">
             Privacy Policy
           </Link>

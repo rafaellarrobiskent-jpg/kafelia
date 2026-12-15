@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export type AdminReportRow = {
   id: string;
-  target_type: "user" | "business";
+  target_type: "bug" | "user" | "business";
   targetLabel: string;
   reporterLabel: string;
   reason: string;
