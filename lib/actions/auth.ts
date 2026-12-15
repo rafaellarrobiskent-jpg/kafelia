@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { metric } from "@vercel/functions";
 import { z } from "zod";
 import { getCanonicalSiteUrl } from "@/lib/env";
+import { resolvePostLoginRedirect } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeRedirectPath } from "@/lib/validators/common";
 
@@ -104,8 +105,8 @@ export async function loginAction(
   await supabase.rpc("ensure_starter_border");
   metric("auth.login", 1, { outcome: "success" });
 
-  const safeNext = sanitizeRedirectPath(parsed.data.next, "/");
-  redirect(safeNext);
+  const destination = await resolvePostLoginRedirect(parsed.data.next);
+  redirect(destination);
 }
 
 export async function registerAction(

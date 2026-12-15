@@ -1,4 +1,4 @@
-export type BusinessStatus = "active" | "paused" | "closed";
+export type BusinessStatus = "active" | "paused" | "suspended" | "closed";
 
 export type StaffRole = "manager" | "barista" | "staff";
 

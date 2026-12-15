@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ShoppingBag, Store, Sparkles, UserCheck } from "lucide-react";
+import { ShieldCheck, ShoppingBag, Store, Sparkles, UserCheck } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarWithBorder, type BorderVisualStyle } from "@/components/ui/avatar-with-border";
@@ -57,7 +57,7 @@ async function NavAuthSection() {
       supabase
         .from("profiles")
         .select(
-          "full_name, location, phone, avatar_url, equipped_border:profile_borders(slug, css_config)"
+          "full_name, location, phone, avatar_url, is_platform_admin, account_status, equipped_border:profile_borders(slug, css_config)"
         )
         .eq("id", userId)
         .maybeSingle(),
@@ -107,6 +107,9 @@ async function NavAuthSection() {
     : profile?.equipped_border;
 
   const needsContactInfo = !profile?.location?.trim() || !profile?.phone?.trim();
+  const isPlatformAdmin = Boolean(
+    profile?.is_platform_admin && profile?.account_status === "active"
+  );
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
@@ -119,6 +122,16 @@ async function NavAuthSection() {
       ) : null}
 
       <CustomerOrderNotifier />
+
+      {isPlatformAdmin ? (
+        <Link
+          href="/admin/overview"
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-soft px-3 text-xs font-semibold text-accent hover:bg-accent/15 transition-colors sm:text-sm"
+        >
+          <ShieldCheck className="h-4 w-4" />
+          <span className="hidden sm:inline">Admin</span>
+        </Link>
+      ) : null}
 
       {managedBusinessIds.length > 0 ? (
         <BusinessOrderNotifier initialPendingCount={initialPendingCount} />

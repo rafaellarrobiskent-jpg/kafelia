@@ -143,6 +143,80 @@ export async function getBusinessAccess(
   };
 }
 
+export async function isCurrentUserPlatformAdmin(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) return false;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_platform_admin, account_status")
+    .eq("id", userData.user.id)
+    .maybeSingle();
+  return Boolean(profile?.is_platform_admin && profile?.account_status === "active");
+}
+
+export async function requirePlatformAdmin(nextPath = "/admin/overview") {
+  const user = await requireVerifiedUser(nextPath);
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, email, full_name, is_platform_admin, account_status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile?.is_platform_admin || profile.account_status !== "active") {
+    redirect("/admin/access-denied");
+  }
+
+  return { user, profile };
+}
+
+export async function resolvePostLoginRedirect(
+  requestedNext?: string | null
+): Promise<string> {
+  const safeNext = sanitizeRedirectPath(requestedNext, "/");
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData?.user;
+  if (!user) return "/";
+
+  const [{ data: profile }, { data: owned }, { data: staff }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("is_platform_admin, account_status")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("businesses")
+      .select("id")
+      .eq("owner_id", user.id)
+      .limit(1),
+    supabase
+      .from("business_memberships")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .limit(1),
+  ]);
+
+  const isAdmin = Boolean(
+    profile?.is_platform_admin && profile?.account_status === "active"
+  );
+
+  // If user requested a specific non-root path, honor it (blocking /admin for non-admins)
+  if (safeNext !== "/") {
+    if (safeNext.startsWith("/admin") && !isAdmin) {
+      return "/admin/access-denied";
+    }
+    return safeNext;
+  }
+
+  // Automatic role-based redirection
+  if (isAdmin) return "/admin/overview";
+  if ((owned && owned.length > 0) || (staff && staff.length > 0)) return "/business";
+  return "/";
+}
+
 export async function requireBusinessAccess(
   businessId: string,
   requiredPermission?: keyof BusinessPermissions

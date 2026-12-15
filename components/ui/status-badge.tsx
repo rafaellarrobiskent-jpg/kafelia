@@ -29,6 +29,10 @@ const BUSINESS_STATUS_STYLES: Record<BusinessStatus, { label: string; style: str
     label: "Temporarily Paused",
     style: "bg-warning-soft text-warning border-warning/25",
   },
+  suspended: {
+    label: "Suspended by Admin",
+    style: "bg-danger-soft text-danger border-danger/35",
+  },
   closed: {
     label: "Permanently Closed",
     style: "bg-danger-soft text-danger border-danger/25",

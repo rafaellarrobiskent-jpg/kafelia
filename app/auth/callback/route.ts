@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { metric } from "@vercel/functions";
 import { getCanonicalSiteUrl } from "@/lib/env";
+import { resolvePostLoginRedirect } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeRedirectPath } from "@/lib/validators/common";
 
@@ -30,7 +31,8 @@ export async function GET(request: NextRequest) {
     if (!error) {
       await supabase.rpc("ensure_starter_border");
       metric("auth.callback", 1, { outcome: "success" });
-      return NextResponse.redirect(`${canonicalOrigin}${next}`);
+      const destination = await resolvePostLoginRedirect(next);
+      return NextResponse.redirect(`${canonicalOrigin}${destination}`);
     }
 
     metric("auth.callback", 1, { outcome: "error" });
