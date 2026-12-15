@@ -14,7 +14,7 @@ async function AdminEventsContent() {
     supabase
       .from("events")
       .select(
-        "id, name, description, starts_at, ends_at, is_active, participation_requirement, reward_border_id"
+        "id, name, description, starts_at, ends_at, is_active, requirement_value, reward_border_id"
       )
       .eq("scope", "platform")
       .order("created_at", { ascending: false }),
@@ -33,7 +33,6 @@ async function AdminEventsContent() {
   }
 
   const rows: AdminEventRow[] = (events ?? []).map((ev) => {
-    const req = (ev.participation_requirement ?? {}) as { min_completed_orders?: number };
     return {
       id: ev.id,
       name: ev.name,
@@ -45,7 +44,7 @@ async function AdminEventsContent() {
       rewardBorderName: ev.reward_border_id
         ? borderNameMap.get(ev.reward_border_id) ?? null
         : null,
-      minOrders: req.min_completed_orders ?? 1,
+      minOrders: ev.requirement_value ?? 1,
       participantCount: partCounts.get(ev.id) ?? 0,
     };
   });
