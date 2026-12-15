@@ -45,7 +45,7 @@ BEGIN
       trim(coalesce(p_description, '')),
       p_starts_at,
       p_ends_at,
-      'min_completed_orders',
+      'completed_orders',
       GREATEST(1, coalesce(p_min_orders, 1)),
       p_reward_border_id,
       coalesce(p_is_active, true)
@@ -60,7 +60,7 @@ BEGIN
         description = trim(coalesce(p_description, '')),
         starts_at = p_starts_at,
         ends_at = p_ends_at,
-        requirement_type = 'min_completed_orders',
+        requirement_type = 'completed_orders',
         requirement_value = GREATEST(1, coalesce(p_min_orders, 1)),
         reward_border_id = p_reward_border_id,
         is_active = coalesce(p_is_active, true),

@@ -27,10 +27,9 @@ async function EventsContent() {
     supabase
       .from("events")
       .select(
-        "id, business_id, name, description, image_url, starts_at, ends_at, requirement_type, requirement_value, business:businesses!inner(id, name, slug, status), reward_border:profile_borders(id, name, slug, css_config)"
+        "id, business_id, scope, name, description, image_url, starts_at, ends_at, requirement_type, requirement_value, business:businesses(id, name, slug, status), reward_border:profile_borders(id, name, slug, css_config)"
       )
       .eq("is_active", true)
-      .in("business.status", ["active", "paused"])
       .order("starts_at", { ascending: false }),
     identity
       ? supabase
@@ -44,7 +43,13 @@ async function EventsContent() {
     (participations ?? []).map((p) => [p.event_id, p])
   );
 
-  if (!rawEvents || rawEvents.length === 0) {
+  const visibleEvents = (rawEvents ?? []).filter((ev) => {
+    if (ev.scope === "platform" || !ev.business_id) return true;
+    const biz = Array.isArray(ev.business) ? ev.business[0] : ev.business;
+    return biz && (biz.status === "active" || biz.status === "paused");
+  });
+
+  if (visibleEvents.length === 0) {
     return (
       <EmptyState
         icon={<Sparkles className="h-6 w-6" />}
@@ -72,7 +77,7 @@ async function EventsContent() {
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {rawEvents.map((ev) => {
+      {visibleEvents.map((ev) => {
         const biz = Array.isArray(ev.business) ? ev.business[0] : ev.business;
         const border = Array.isArray(ev.reward_border)
           ? ev.reward_border[0]
@@ -100,7 +105,7 @@ async function EventsContent() {
                     className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                   >
                     <Store className="h-3.5 w-3.5" />
-                    {biz?.name}
+                    {biz?.name || "Kafélia Platform Event"}
                   </Link>
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
