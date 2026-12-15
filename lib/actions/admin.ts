@@ -79,13 +79,18 @@ export async function adminUpsertPlatformEventAction(
     return { error: parsed.error.issues[0]?.message ?? "Invalid event data." };
   }
 
+  const toIsoPht = (raw: string) =>
+    /[zZ]|[+-]\d{2}:\d{2}$/.test(raw)
+      ? new Date(raw).toISOString()
+      : new Date(`${raw}+08:00`).toISOString();
+
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_upsert_platform_event", {
     p_event_id: parsed.data.eventId || null,
     p_name: parsed.data.name,
     p_description: parsed.data.description,
-    p_starts_at: new Date(parsed.data.startsAt).toISOString(),
-    p_ends_at: new Date(parsed.data.endsAt).toISOString(),
+    p_starts_at: toIsoPht(parsed.data.startsAt),
+    p_ends_at: toIsoPht(parsed.data.endsAt),
     p_min_orders: parsed.data.minOrders,
     p_reward_border_id: parsed.data.rewardBorderId || null,
     p_is_active: parsed.data.isActive,
