@@ -5,8 +5,11 @@ import { metric } from "@vercel/functions";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-export async function joinEventAction(eventId: string, businessId: string) {
-  if (!z.string().uuid().safeParse(eventId).success || !z.string().uuid().safeParse(businessId).success) {
+export async function joinEventAction(eventId: string, businessId: string | null) {
+  if (!z.string().uuid().safeParse(eventId).success) {
+    return { error: "Invalid event." };
+  }
+  if (businessId !== null && businessId !== "" && !z.string().uuid().safeParse(businessId).success) {
     return { error: "Invalid event." };
   }
 
@@ -19,7 +22,7 @@ export async function joinEventAction(eventId: string, businessId: string) {
 
   const { error } = await supabase.from("event_participations").insert({
     event_id: eventId,
-    business_id: businessId,
+    business_id: businessId || null,
     user_id: user.id,
   });
 

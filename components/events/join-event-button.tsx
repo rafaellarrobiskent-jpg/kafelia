@@ -17,7 +17,7 @@ export function JoinEventButton({
   loginRedirect = "/events",
 }: {
   eventId: string;
-  businessId: string;
+  businessId: string | null;
   isAuthenticated: boolean;
   joined: boolean;
   rewardGranted: boolean;
